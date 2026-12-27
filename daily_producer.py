@@ -2,9 +2,11 @@
 """
 Daily Episode Producer (Setiap 24 Jam, Siap Pukul 08:00 WIB)
 ============================================================
-Menghasilkan paket produksi harian siap-posting (Naskah Hook/Narasi/Aksi,
-Caption Sosmed, Hashtags, & Checklist) untuk Seri 30 Hari Bedah Buku
-Atomic Habits (James Clear).
+Menghasilkan paket produksi harian siap-posting berbasis strategi Media Analyst:
+- Hook & Struktur Carousel 7-Slide (ATM: Amati-Tiru-Modifikasi)
+- Rekayasa Sinyal Algoritma (Share, Save, Swipe-Through, Comment Velocity)
+- Naskah Voiceover/Reels Pendukung (45-60 detik)
+- Strategi Posting Time (WIB) & SOP Mengelola Follower (Golden Hour)
 
 Penggunaan:
   python3 daily_producer.py              # Produksi episode hari ini (WIB)
@@ -62,7 +64,7 @@ def get_target_day(now_wib: datetime | None = None) -> int:
 
 
 def produce_episode(day_num: int, sections: dict[int, dict[str, str]]) -> Path:
-    """Membuat file paket produksi harian siap-posting di folder episodes/."""
+    """Membuat file paket produksi harian berbasis Carousel & Media Analyst di episodes/."""
     EPISODES_DIR.mkdir(parents=True, exist_ok=True)
     mission = DAILY_MISSIONS[day_num]
     sec = sections.get(day_num, {})
@@ -73,9 +75,16 @@ def produce_episode(day_num: int, sections: dict[int, dict[str, str]]) -> Path:
     narasi = sec.get("narasi", "")
     aksi = sec.get("aksi", mission["aksi"])
 
+    next_day = day_num + 1 if day_num < 30 else None
+    next_teaser = (
+        f"Besok di **Hari {next_day}/30**, kita bedah: *{DAILY_MISSIONS[next_day]['judul']}* ({DAILY_MISSIONS[next_day]['bab']})."
+        if next_day
+        else "Ini adalah episode penutup seri 30 Hari! Cek komentar untuk tantangan bulan berikutnya."
+    )
+
     content = f"""# Paket Produksi Hari {day_num}/30 — {mission['judul']}
 
-- **Target Tayang:** {target_date.isoformat()} pukul 08:00 WIB
+- **Target Tayang:** {target_date.isoformat()} pukul 08:00 WIB (Primary Drop)
 - **Diproduksi pada:** {now_wib.strftime('%Y-%m-%d %H:%M:%S WIB')}
 - **Tahap Bedah Buku:** {mission['fase']}
 - **Referensi Buku:** {mission['bab']}
@@ -83,30 +92,62 @@ def produce_episode(day_num: int, sections: dict[int, dict[str, str]]) -> Path:
 
 ---
 
-## 1. Naskah Voiceover / Video (45–60 Detik)
+## 1. Blueprint Carousel 7-Slide (Hook & Retensi Algoritma)
+> *Standar ATM (Amati-Tiru-Modifikasi): maksimal 15–25 kata per slide, font tebal kontras tinggi, beri penanda `HARI {day_num:02d}/30` di pojok atas dan panah `Geser ->` di pojok kanan bawah.*
+
+- **Slide 1 (Hook Stop-Scroll + Open Loop):**
+  - *Visual:* Background gelap/editorial kontras tinggi, badge `HARI {day_num:02d}/30 • BEDAH ATOMIC HABITS`.
+  - *Teks:* {hook}
+- **Slide 2 (Agitasi / Pain Point Relatable):**
+  - *Visual:* Ilustrasi sederhana / highlight kata kunci masalah harian.
+  - *Teks:* Banyak orang gagal konsisten hidup positif bukan karena malas, tapi karena sistem kebiasaannya belum tepat. *(Geser untuk solusi dari James Clear ->)*
+- **Slide 3 (Otoritas & Konsep Inti Buku):**
+  - *Visual:* Mockup/ikon buku *Atomic Habits* + tag `{mission['bab']}`.
+  - *Teks:* {narasi}
+- **Slide 4 (Contoh Kontras: Salah vs Benar):**
+  - *Visual:* Dua kotak berdampingan (Merah/Abu vs Hijau/Emas).
+  - *Teks:* **Salah:** Mengandalkan niat & motivasi sesaat. | **Benar:** Terapkan prinsip **{mission['prinsip']}** secara konsisten.
+- **Slide 5 (Aksi Mikro 2 Menit Hari Ini):**
+  - *Visual:* Kotak checklist besar dengan ikon stopwatch `2 Menit`.
+  - *Teks:* **Tugas Hari {day_num}:** {aksi}
+- **Slide 6 (Saveable Cheat Sheet — Pemicu Save Algoritma):**
+  - *Visual:* Kartu ringkasan rapi bergaya *notes* agar audiens *Save/Screenshot*.
+  - *Teks:* **Rangkuman Hari {day_num}:** Prinsip *{mission['prinsip']}* ({mission['bab']}) -> Mulai dari 2 menit -> Jangan putus dua kali (*Never Miss Twice*).
+- **Slide 7 (Triple CTA — Pemicu Follow, Repost & Comment):**
+  - *Visual:* Foto profil/branding akun + tombol visual `Follow untuk Hari {day_num + 1 if day_num < 30 else 30}`.
+  - *Teks:* **1) Comment:** Ketik `"SIAP"` jika kamu praktik hari ini! **2) Save & Repost** ke Story agar temanmu ikut bertumbuh. **3) Follow:** {next_teaser}
+
+---
+
+## 2. Naskah Repurpose Video Pendek (Reels / TikTok / Shorts — Malam 19:00 WIB)
 - **Hook (0–5 detik):** {hook}
 - **Narasi (5–45 detik):** {narasi}
 - **CTA / Aksi 2 Menit (45–60 detik):** {aksi}
 
 ---
 
-## 2. Caption Siap Posting (TikTok / Reels / Shorts)
+## 3. Caption Siap Posting (SEO & Engagement)
 Hari {day_num}/30 **Bedah Buku *Atomic Habits* (James Clear)**!
 Topik hari ini: **{mission['judul']}** ({mission['bab']}).
 
-Aksi 2 menit hari ini: {aksi}
+Aksi 2 menit hari ini:
+{aksi}
 
-Simpan & praktikkan hari ini—ingat aturan *Never Miss Twice*!
+Ketik **"SIAP"** di komentar kalau kamu ikut praktik hari ini, lalu **Save** slide ke-6 biar nggak lupa!
+{next_teaser}
 
 #AtomicHabits #BedahBuku #JamesClear #HidupPositif #SelfImprovement #KebiasaanBaik #30HariLebihPositif
 
 ---
 
-## 3. Checklist Produksi (Target Selesai < 08:00 WIB)
-- [x] Naskah & caption tergenerate otomatis (`daily_producer.py`)
-- [ ] Rekam video / voiceover (45–60 detik)
-- [ ] Upload & jadwalkan tayang pukul 08:00 WIB
-- [ ] Centang progres di `atomic_habits_tracker.py` & Google Sheets
+## 4. Jadwal Posting & SOP Mengelola Follower (WIB)
+- **07:55 WIB:** Final cek slide Carousel & caption (file sudah siap otomatis).
+- **08:00 WIB (Primary Drop):** Upload Carousel ke Instagram / TikTok Photo Mode.
+- **08:01 WIB (Pinned Comment):** Segera sematkan komentar:
+  > *"Selamat datang di Hari {day_num}/30! Sudah siap praktik aksi 2 menit hari ini? Ketik 'SIAP' atau tulis komitmenmu di bawah — aku baca & balas satu per satu!"*
+- **08:05–09:00 WIB (Golden Hour):** Balas setiap komentar dengan pertanyaan balik untuk menggandakan sinyal *Comment Velocity*.
+- **12:00 WIB (Boost Siang):** Repost Carousel ke Instagram Story + tambah stiker *Poll* ("Sudah praktik Hari {day_num}? [Sudah / OTW]").
+- **19:00 WIB (Repurpose Malam):** Upload versi video pendek (Reels/Shorts/TikTok) untuk menjangkau audiens *prime time* malam.
 """
     out_file = EPISODES_DIR / f"hari_{day_num:02d}.md"
     out_file.write_text(content, encoding="utf-8")
@@ -145,7 +186,7 @@ def main() -> None:
         run_daemon()
     elif args.all:
         for d in range(1, 31):
-            out = produce_episode(d, sections)
+            produce_episode(d, sections)
         print(f"[✓] Berhasil memproduksi semua 30 episode di {EPISODES_DIR}")
     else:
         day_num = args.day if args.day else get_target_day()
