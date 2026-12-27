@@ -1,0 +1,37 @@
+name: Daily Produce Atomic Habits Episode
+
+on:
+  schedule:
+    # 00:55 UTC = 07:55 WIB setiap hari (siap sebelum pukul 08:00 WIB)
+    - cron: '55 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Produce today's episode (WIB)
+        run: python3 daily_producer.py
+
+      - name: Commit and push produced episode
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add episodes/
+          if git diff --staged --quiet; then
+            echo "No new changes to commit."
+          else
+            git commit -m "chore: produce daily Atomic Habits episode (ready 08:00 WIB)"
+            git push
+          fi
