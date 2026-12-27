@@ -1,0 +1,6 @@
+node_modules/
+videos/
+__pycache__/
+*.pyc
+atomic_habits_data.json
+package-lock.json

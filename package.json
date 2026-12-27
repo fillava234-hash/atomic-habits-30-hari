@@ -1,0 +1,22 @@
+{
+  "name": "atomic-habits-30-hari",
+  "version": "1.0.0",
+  "description": "Repositori proyek seri 30 hari membedah buku *Atomic Habits* karya James Clear secara bertahap (Tahap 1–5 / Bab 1–20), lengkap dengan naskah konten harian dan program pelacak CLI Python.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fillava234-hash/atomic-habits-30-hari.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/fillava234-hash/atomic-habits-30-hari/issues"
+  },
+  "homepage": "https://github.com/fillava234-hash/atomic-habits-30-hari#readme",
+  "dependencies": {
+    "three": "^0.188.0"
+  }
+}

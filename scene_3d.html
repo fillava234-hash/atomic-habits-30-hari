@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Bedah Buku Atomic Habits — Animasi 3D</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #162447 0%, #0b1021 65%, #060913 100%);
+      font-family: 'Segoe UI', 'DejaVu Sans', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+    }
+    #webgl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 1;
+    }
+    #ui-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 76px 68px 80px;
+      pointer-events: none;
+    }
+    .progress-bar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .seg {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .seg-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent, #f5b041);
+    }
+    .top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 28px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 2px solid var(--accent, #f5b041);
+      backdrop-filter: blur(12px);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+      align-self: flex-start;
+    }
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent, #f5b041);
+      box-shadow: 0 0 18px var(--accent, #f5b041);
+    }
+    .spacer-3d {
+      height: 540px;
+    }
+    .card-3d {
+      background: linear-gradient(145deg, rgba(19, 30, 60, 0.84), rgba(10, 16, 34, 0.90));
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-left: 10px solid var(--accent, #f5b041);
+      border-radius: 36px;
+      padding: 48px 50px;
+      box-shadow: 0 32px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+    .slide-tag {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--accent, #f5b041);
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+    .slide-title {
+      font-size: 58px;
+      line-height: 1.16;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 26px;
+    }
+    .divider {
+      height: 3px;
+      width: 120px;
+      background: var(--accent, #f5b041);
+      border-radius: 999px;
+      margin-bottom: 28px;
+    }
+    .slide-body {
+      font-size: 38px;
+      line-height: 1.44;
+      color: #dbe6f7;
+      white-space: pre-line;
+      margin-bottom: 36px;
+    }
+    .cta-pill {
+      display: inline-block;
+      width: 100%;
+      padding: 24px 32px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid var(--accent, #f5b041);
+      color: var(--accent, #f5b041);
+      font-size: 31px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 26px;
+      color: #94a3b8;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="webgl-canvas" width="1080" height="1920"></canvas>
+
+  <div id="ui-layer">
+    <div>
+      <div class="progress-bar" id="progress-bar"></div>
+      <div class="top-badge">
+        <span class="dot"></span>
+        <span id="badge-text">HARI 01/30 • BEDAH ATOMIC HABITS</span>
+      </div>
+    </div>
+
+    <div class="spacer-3d"></div>
+
+    <div>
+      <div class="card-3d" id="slide-card">
+        <div class="slide-tag" id="slide-tag">SLIDE 1</div>
+        <div class="slide-title" id="slide-title">Judul</div>
+        <div class="divider"></div>
+        <div class="slide-body" id="slide-body">Isi</div>
+        <div class="cta-pill" id="slide-cta">CTA</div>
+      </div>
+      <div class="footer">
+        <span>Seri 30 Hari Hidup Lebih Positif</span>
+        <span>James Clear • Atomic Habits</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from './node_modules/three/build/three.module.js';
+
+    const SLIDES = window.SLIDES_DATA || [
+      {
+        tag: "SLIDE 1 • HOOK STOP-SCROLL",
+        title: "Mulai dari Identitas, Bukan Target",
+        body: "Kenapa resolusi hidup positif sering gagal di minggu kedua? Karena kamu fokus ke hasil, bukan siapa dirimu.",
+        cta: "Geser untuk membedah Bab 2 Atomic Habits ->",
+        accent: "#f5b041",
+      },
+      {
+        tag: "SLIDE 2 • MASALAH UMUM",
+        title: "Bukan Malas, Tapi Salah Sistem",
+        body: "Orang gagal konsisten bukan karena kurang motivasi, melainkan sistem kebiasaannya belum menyentuh level identitas.",
+        cta: "Ini solusi dari James Clear ->",
+        accent: "#ff6b6b",
+      },
+      {
+        tag: "SLIDE 3 • BAB 2 ATOMIC HABITS",
+        title: "Identity-Based Habits",
+        body: "Perubahan sejati bukan 'saya ingin bahagia', tapi 'saya adalah orang yang merawat pikiran positif'. Setiap aksi kecil adalah vote untuk identitas barumu.",
+        cta: "Tahap 1: The Fundamentals",
+        accent: "#5dade2",
+      },
+      {
+        tag: "SLIDE 4 • POLA PIKIR (ATM)",
+        title: "Salah vs Benar",
+        body: "SALAH: Menunggu mood & motivasi tinggi.\n\nBENAR: Kumpulkan 1 suara kecil setiap hari untuk identitas positifmu.",
+        cta: "1% lebih baik setiap hari = 37x setahun",
+        accent: "#2ecc71",
+      },
+      {
+        tag: "SLIDE 5 • AKSI MIKRO 2 MENIT",
+        title: "Tugas Hari 1",
+        body: "Tulis 1 kalimat identitasmu:\n\"Saya adalah orang yang memulai pagi dengan tenang dan bersyukur.\"",
+        cta: "Lakukan sekarang dalam < 2 menit!",
+        accent: "#f5b041",
+      },
+      {
+        tag: "SLIDE 6 • SAVEABLE CHEAT SHEET",
+        title: "Simpan Ringkasan Ini",
+        body: "1. Fokus Identitas (Bab 2)\n2. Perkecil jadi 2 Menit\n3. Aturan Emas: Never Miss Twice",
+        cta: "Tap Save biar nggak lupa!",
+        accent: "#bb8fce",
+      },
+      {
+        tag: "SLIDE 7 • IKUT TANTANGAN 30 HARI",
+        title: "Siap Mulai Hari Ini?",
+        body: "Ketik 'SIAP' di komentar jika kamu ikut praktik!\n\nFollow agar tidak ketinggalan Hari 2/30 besok pukul 08.00 WIB.",
+        cta: "#AtomicHabits  #BedahBuku  #30HariPositif",
+        accent: "#2ecc71",
+      },
+    ];
+
+    const SECONDS_PER_SLIDE = 3.0;
+    const progressBar = document.getElementById('progress-bar');
+    for (let i = 0; i < 7; i++) {
+      const seg = document.createElement('div');
+      seg.className = 'seg';
+      seg.innerHTML = '<div class="seg-fill"></div>';
+      progressBar.appendChild(seg);
+    }
+
+    // Three.js Scene Setup
+    const canvas = document.getElementById('webgl-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setSize(1080, 1920, false);
+    renderer.setPixelRatio(1);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1080 / 1920, 0.1, 100);
+    camera.position.set(0, 0.6, 8.2);
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.9));
+    const keyLight = new THREE.DirectionalLight(0xffeedd, 2.2);
+    keyLight.position.set(4, 6, 5);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.PointLight(0xf5b041, 4.5, 20);
+    rimLight.position.set(-3.5, 2.5, 3);
+    scene.add(rimLight);
+
+    const blueLight = new THREE.PointLight(0x38bdf8, 3.5, 20);
+    blueLight.position.set(3.5, -1.5, 2.5);
+    scene.add(blueLight);
+
+    // Create 3D Book Cover Texture
+    function createBookCoverTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 768;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 512, 768);
+      grad.addColorStop(0, '#f8fafc');
+      grad.addColorStop(1, '#e2e8f0');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 768);
+
+      // Gold accent band
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(0, 0, 512, 34);
+      ctx.fillRect(0, 734, 512, 34);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 68px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ATOMIC', 256, 220);
+      ctx.fillText('HABITS', 256, 305);
+
+      ctx.fillStyle = '#b45309';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('PERUBAHAN KECIL,', 256, 390);
+      ctx.fillText('HASIL LUAR BIASA', 256, 430);
+
+      // Atomic emblem circle
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(256, 540, 44, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('JAMES CLEAR', 256, 675);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Build 3D Hardcover Book Group
+    const bookGroup = new THREE.Group();
+    bookGroup.position.set(0, 1.55, 0);
+
+    const coverMat = new THREE.MeshStandardMaterial({
+      map: createBookCoverTexture(),
+      roughness: 0.28,
+      metalness: 0.15,
+    });
+    const spineMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.3 });
+    const pagesMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.75 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf5b041, roughness: 0.2, metalness: 0.85 });
+
+    // Book block (width, height, depth)
+    const bookMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(2.05, 3.0, 0.44),
+      [pagesMat, spineMat, pagesMat, pagesMat, coverMat, spineMat]
+    );
+    bookGroup.add(bookMesh);
+
+    // Gold bookmark ribbon
+    const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.04), goldMat);
+    ribbon.position.set(0.45, -1.62, 0);
+    bookGroup.add(ribbon);
+
+    scene.add(bookGroup);
+
+    // 3D Orbiting Atomic Rings
+    const ringGroup = new THREE.Group();
+    ringGroup.position.copy(bookGroup.position);
+
+    const ringGeo = new THREE.TorusGeometry(2.25, 0.028, 16, 120);
+    const ring1 = new THREE.Mesh(ringGeo, goldMat);
+    ring1.rotation.set(Math.PI / 3, 0.4, 0);
+    ringGroup.add(ring1);
+
+    const cyanMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6, roughness: 0.2, metalness: 0.7 });
+    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.022, 16, 120), cyanMat);
+    ring2.rotation.set(-Math.PI / 3.2, -0.5, 0.3);
+    ringGroup.add(ring2);
+
+    // Orbiting Electron Spheres
+    const electron1 = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 24), goldMat);
+    const electron2 = new THREE.Mesh(new THREE.SphereGeometry(0.09, 24, 24), cyanMat);
+    ringGroup.add(electron1, electron2);
+    scene.add(ringGroup);
+
+    // 3D Floating Starlight Particles
+    const particleCount = 220;
+    const pPos = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      pPos[i * 3] = (Math.sin(i * 12.9898) * 43758.5453 % 1 - 0.5) * 10;
+      pPos[i * 3 + 1] = (Math.sin(i * 78.233) * 43758.5453 % 1 - 0.5) * 14;
+      pPos[i * 3 + 2] = (Math.sin(i * 45.164) * 43758.5453 % 1 - 0.5) * 8 - 1;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const pMat = new THREE.PointsMaterial({ color: 0xfde68a, size: 0.06, transparent: true, opacity: 0.75 });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    const cardEl = document.getElementById('slide-card');
+    const tagEl = document.getElementById('slide-tag');
+    const titleEl = document.getElementById('slide-title');
+    const bodyEl = document.getElementById('slide-body');
+    const ctaEl = document.getElementById('slide-cta');
+    const fills = document.querySelectorAll('.seg-fill');
+
+    function easeOutCubic(x) {
+      x = Math.max(0, Math.min(1, x));
+      return 1 - Math.pow(1 - x, 3);
+    }
+
+    window.renderAtTime = function(tSec) {
+      const totalDuration = SLIDES.length * SECONDS_PER_SLIDE;
+      const tLoop = tSec % totalDuration;
+      const slideIdx = Math.min(SLIDES.length - 1, Math.floor(tLoop / SECONDS_PER_SLIDE));
+      const localT = tLoop - slideIdx * SECONDS_PER_SLIDE;
+      const slide = SLIDES[slideIdx];
+
+      // Update UI accent & content
+      document.documentElement.style.setProperty('--accent', slide.accent);
+      tagEl.textContent = slide.tag;
+      titleEl.textContent = slide.title;
+      bodyEl.textContent = slide.body;
+      ctaEl.textContent = slide.cta;
+
+      // Progress bars
+      fills.forEach((f, idx) => {
+        if (idx < slideIdx) f.style.width = '100%';
+        else if (idx === slideIdx) f.style.width = `${Math.min(100, (localT / SECONDS_PER_SLIDE) * 100)}%`;
+        else f.style.width = '0%';
+      });
+
+      // Card 3D entrance animation
+      const enter = easeOutCubic(localT / 0.55);
+      const yShift = (1 - enter) * 70;
+      const rotX = (1 - enter) * 14;
+      cardEl.style.opacity = String(0.15 + 0.85 * enter);
+      cardEl.style.transform = `perspective(1200px) translateY(${yShift}px) rotateX(${rotX}deg)`;
+
+      // Animate 3D Book, Rings & Camera
+      bookGroup.rotation.y = Math.sin(tSec * 0.75) * 0.55 + slideIdx * 0.25;
+      bookGroup.rotation.x = Math.cos(tSec * 0.5) * 0.12 + 0.08;
+      bookGroup.position.y = 1.55 + Math.sin(tSec * 1.6) * 0.12;
+
+      ringGroup.rotation.z = tSec * 0.35;
+      ringGroup.rotation.y = -tSec * 0.25;
+      electron1.position.set(Math.cos(tSec * 2.2) * 2.25, Math.sin(tSec * 2.2) * 1.1, Math.sin(tSec * 2.2) * 1.9);
+      electron2.position.set(Math.sin(tSec * 1.8) * 2.55, Math.cos(tSec * 1.8) * 1.3, Math.cos(tSec * 1.8) * 2.1);
+
+      particles.rotation.y = tSec * 0.08;
+      camera.position.x = Math.sin(tSec * 0.4) * 0.35;
+      camera.lookAt(0, 0.7, 0);
+
+      renderer.render(scene, camera);
+    };
+
+    // Live interactive preview loop when opened directly in browser
+    if (!window.__HEADLESS_RENDER__) {
+      const start = performance.now();
+      function loop(now) {
+        window.renderAtTime((now - start) / 1000);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+  </script>
+</body>
+</html>
