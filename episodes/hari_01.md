@@ -1,7 +1,7 @@
 # Paket Produksi Hari 1/30 — Mulai dari Identitas, Bukan Target
 
 - **Target Tayang:** 2026-12-28 pukul 08:00 WIB (Primary Drop)
-- **Diproduksi pada:** 2026-12-27 20:54:32 WIB
+- **Diproduksi pada:** 2026-12-28 08:54:06 WIB
 - **Tahap Bedah Buku:** Tahap 1: The Fundamentals (Hari 1-3)
 - **Referensi Buku:** Bab 2: How Your Habits Shape Your Identity
 - **Prinsip Utama:** Identity-Based Habits
